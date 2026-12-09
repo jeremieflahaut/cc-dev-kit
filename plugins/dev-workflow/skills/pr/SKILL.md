@@ -43,7 +43,7 @@ Only stop if **no working path** exists for the platform (no CLI **and** no MCP)
    - list the uncommitted changes, distinguishing **tracked modified files** (often an oversight that should be in the PR → flag clearly) from **untracked files** (often WIP left aside → flag without alarm);
    - **ask**: commit first (skill `commit`) **or** push the committed state as-is. No hard block — the user decides.
 2. **Build the title** per the project's convention from "Project conventions first" (e.g. `[1234] fix/login`); absent one, use the current branch name (e.g. branch `fix/login` → title `fix/login`).
-3. **A story branch** — the run executed a story file (its lifecycle under `.claude/lifecycle/` names it) — **gets a fixed description** instead of the free-form one: the story's `## Objective` sentence, then its acceptance criteria as bullets, `verified` ones marked ✅ and `handed-back` ones marked 👀 (the 👀 group only when there is one). Headings in the description's language; the project's conventions still apply around it.
+3. **A story delivery** — the caller hands over a story's objective sentence and its acceptance criteria with their statuses (`feature-flow` in orchestrated mode does) — **gets a fixed description** instead of the free-form one: the objective, then the criteria as bullets, `verified` ones marked ✅ and `handed-back` ones marked 👀 (the 👀 group only when there is one). Headings in the description's language; the project's conventions still apply around it.
 
    ```
    ## Objective

@@ -12,12 +12,12 @@ This is an **orchestrator, never an executor.** Each story is executed by its ow
 
 ## Why this must run in the main conversation
 
-It dispatches agents, resumes them with `SendMessage`, and waits on the user between stories. Invoke it at the top level. The story agents it dispatches run one level below and dispatch their own specialists (nested agents), and their permission prompts surface here — which is what keeps the user in one conversation.
+It dispatches agents, resumes them with `SendMessage`, and waits on the user between stories. Invoke it at the top level. The story agents it dispatches run one level below and dispatch their own specialists (nested agents). Where a story agent's permission prompt lands is not established — give the run a permission setup that covers the story work (edits, tests, git, the request tooling) before the go, so no story stalls on a prompt.
 
 ## Situate yourself first
 
 1. **Resolve `<product-root>`** exactly as `create-stories` does, and announce it.
-2. **Read `<product-root>/backlog.md`** and every story file of the epic. **No stories for that epic → decline** and point to `create-stories`. A story that fails the story contract (needs the PRD to be executed) → stop and point to `create-stories` for that story.
+2. **Read `<product-root>/backlog.md`** and every story file of the epic. **No stories for that epic → decline** and point to `create-stories`. A story that fails the story contract (needs the PRD to be executed) → stop and point to `create-stories` for that story. A story without `## Objective` (cut before the section existed) → list them and propose the one-sentence objective of each for the user to confirm, then write it in.
 3. **Read the project's `CLAUDE.md`** and the git/merge-request conventions it points to — branch naming, request title, ticket references, assignee, batch tracking. They travel in every story brief; this skill never restates them.
 4. **Check the executor**: dev-workflow's `feature-flow` and `pr` skills must be available (the Skill list). Absent → say so and decline — there is no story executor to hand work to.
 5. **Ask, in one message, only what is missing** to open the requests: the ticket reference(s) the conventions require, the repository of each story whose frontmatter has no `repo:` and that the backlog does not make obvious. Never create a ticket.
@@ -28,14 +28,14 @@ Build it from the backlog order and `depends_on`, then show it and get **one go*
 
 - **One repository → one stack, sequential.** Its stories run one at a time in backlog order; story n+1 branches from story n's branch and its request targets it. The first branches from the base the conventions name (default branch otherwise).
 - **Different repositories → in parallel.** One story in flight per repository at most.
-- **A story starts once every `depends_on` story has its request open** — same repository: it stacks on it; other repository: the merge order is noted in the plan.
+- **A `depends_on` in the same repository is met once that story's request is open** — the story stacks on it. **One in another repository is met only once that story is `done`** (merged); the plan says which stories wait on a merge.
 - **Never start two stories of the same repository at once**, even when they look independent.
 
 With the plan, ask whether the stories take `feature-flow`'s code-review verification gate. The go covers the whole run up to draft requests: no further confirmation per story, per commit or per request.
 
 ## Dispatching a story
 
-Dispatch one background agent per story (`run_in_background`). Its brief carries, verbatim:
+Dispatch one background agent per story (`run_in_background`), of a type that has both the `Agent` and `Skill` tools — it runs a skill and dispatches specialists; a specialist such as a builder lacks `Agent` and cannot be the story agent. Its brief carries, verbatim:
 
 1. **The story file in full** — the whole product context; never the PRD.
 2. **The repository and branch setup**: work in its own git worktree of `<repo>`, on a new branch named per the conventions, created from `<base>` (the default branch or the previous story's branch). With worktree isolation available on the `Agent` call and the orchestrator in that repository, use it.
@@ -58,8 +58,8 @@ A decision that would change what the user approved is business, whatever its to
 
 ## While the epic runs
 
-- **Rework on a request** ("retouche la MR de la 2.3: …") → dispatch an agent on that story's branch, with the request feedback and the story file. If the requests below it in the stack are merged, it first rebases the branch on the up-to-date base; it applies the rework through `feature-flow`'s fix loop, pushes, then **rebases every branch stacked above and pushes them** (lease-protected force push). A conflict whose resolution is a business choice comes back as a question.
-- **A request merged** → flip the story and its row to `done`. Check that the request stacked on it now targets the base the merged branch went into; retarget it if the platform did not.
+- **Rework on a request** ("retouche la MR de la 2.3: …") → resume that story's agent with `SendMessage` when it is still addressable — its worktree and lifecycle are there. Otherwise dispatch a new story agent with the story file, the request feedback and the branch: it checks the branch out from the remote in a fresh worktree and treats the feedback as the review report of `feature-flow`'s fix loop. If the requests below it in the stack are merged, it first rebases the branch on the up-to-date base; it applies the rework through `feature-flow`'s fix loop, pushes, then **rebases every branch stacked above and pushes them** (lease-protected force push). A conflict whose resolution is a business choice comes back as a question.
+- **A request merged** — the user says so, or the platform shows it when the epic's state is checked → flip the story and its row to `done`. Check that the request stacked on it now targets the base the merged branch went into; retarget it if the platform did not.
 - **"Where is the epic"** → the backlog rows of the epic: status, branch, request, plus open questions.
 - **A story agent blocked** (fix loop exhausted) → relay its blockers to the user; the stories stacked above it wait.
 
@@ -67,11 +67,11 @@ Apply the project's conventions at each request transition (batch tracking, tick
 
 ## Resuming
 
-The backlog rows (`status`, `branch`, `mr`) are the run's state. On "continue epic X": reread them, check each `in-progress` story's branch and request on the remote, restate where the epic stands and the open questions, then propose the next dispatches and wait for the go.
+The backlog rows (`status`, `branch`, `mr`) are the run's state. On "continue epic X": reread them, check each `in-progress` story's branch and request on the remote — an `in-progress` story with no pushed branch restarts from scratch, said out loud — restate where the epic stands and the open questions, then propose the next dispatches and wait for the go.
 
 ## Hand back
 
-When every story of the epic has its request open: the list of requests in merge order, per repository, with the criteria left to manual check. Merging, and declaring stories `done`, stay with the user.
+When every story of the epic has its request open: the list of requests in merge order, per repository, with the criteria left to manual check. Merging stays with the user; a story becomes `done` only once its request is merged.
 
 ## Never / Always
 
