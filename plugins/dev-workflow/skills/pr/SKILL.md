@@ -43,8 +43,19 @@ Only stop if **no working path** exists for the platform (no CLI **and** no MCP)
    - list the uncommitted changes, distinguishing **tracked modified files** (often an oversight that should be in the PR → flag clearly) from **untracked files** (often WIP left aside → flag without alarm);
    - **ask**: commit first (skill `commit`) **or** push the committed state as-is. No hard block — the user decides.
 2. **Build the title** per the project's convention from "Project conventions first" (e.g. `[1234] fix/login`); absent one, use the current branch name (e.g. branch `fix/login` → title `fix/login`).
-3. **Write a short free-form description** (a few lines: the gist of what/why), in the language/format the project's conventions specify, else in **French** by default (personal convention) — unless the user asks otherwise. Deliberately independent of the commit-message language, which follows the repo history (see `commit`). Describe the **net diff that lands** (`git diff <target>...HEAD`), not the commit-by-commit journey — don't mention something added in one commit and removed in another (net-zero in the diff), the reviewer would look for it and not find it. On GitLab, text between two `$` renders as a math formula: put code and identifiers that contain `$` in backticks.
-4. **Show the recap** (platform, target branch, title, description, assignee/labels if any, draft on/off) and **ask for confirmation** before pushing/creating.
+3. **A story branch** — the run executed a story file (its lifecycle under `.claude/lifecycle/` names it) — **gets a fixed description** instead of the free-form one: the story's `## Objective` sentence, then its acceptance criteria as bullets, `verified` ones marked ✅ and `handed-back` ones marked 👀 (the 👀 group only when there is one). Headings in the description's language; the project's conventions still apply around it.
+
+   ```
+   ## Objective
+   <the story's objective sentence>
+
+   ## Acceptance
+   - ✅ <verified criterion>
+   - 👀 <criterion left to manual check>
+   ```
+
+   **Otherwise write a short free-form description** (a few lines: the gist of what/why), in the language/format the project's conventions specify, else in **French** by default (personal convention) — unless the user asks otherwise. Deliberately independent of the commit-message language, which follows the repo history (see `commit`). Describe the **net diff that lands** (`git diff <target>...HEAD`), not the commit-by-commit journey — don't mention something added in one commit and removed in another (net-zero in the diff), the reviewer would look for it and not find it. On GitLab, text between two `$` renders as a math formula: put code and identifiers that contain `$` in backticks.
+4. **Show the recap** (platform, target branch, title, description, assignee/labels if any, draft on/off) and **ask for confirmation** before pushing/creating — except in a `feature-flow` run in orchestrated mode, whose go covers a draft request: show the recap in the report and go on.
 5. **Push, then create the PR/MR.** Add any **assignee / reviewer / labels** the conventions require — GitLab: `-o merge_request.assign="<user>"`, `-o merge_request.label="<x>"`; GitHub: `--assignee <user>`, `--label <x>`, `--reviewer <x>`.
 
    **GitHub — with `gh`:**
@@ -95,11 +106,11 @@ Only stop if **no working path** exists for the platform (no CLI **and** no MCP)
 
 ## Defaults
 
-- Target = the repo's default branch.
+- Target = the repo's default branch — unless the caller names another one (a stacked request targets the branch below it).
 - **Draft** by default.
 - Remove source branch after merge (GitLab `remove_source_branch`); on GitHub this is a repo setting, not a create flag.
 - No assignee / reviewer / labels unless the **project's conventions require them** or the user asks.
 
 ## Guardrails
 
-- Always show the recap and **ask before** `git push` and PR/MR creation.
+- Always show the recap and **ask before** `git push` and PR/MR creation (orchestrated mode: see step 4).

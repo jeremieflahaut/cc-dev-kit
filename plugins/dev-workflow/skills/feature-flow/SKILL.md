@@ -10,14 +10,11 @@ Run the feature lifecycle: break the request down, route each stage to the speci
 
 This is a **coordinator, not a doer**. Writing plans, writing code, and reviewing code each belong to a specialist agent — never do them here. The value added is *ordering the specialists, threading their outputs together, and stopping to ask the user when a stage needs a decision.*
 
-## Why this must run in the main conversation
+## Where this runs
 
-Two capabilities are load-bearing, and a subagent has neither:
+Two capabilities are load-bearing: **`Agent` to dispatch specialists**, and **pausing mid-flow for a decision**. Run directly, invoke it at the top level — a subagent can't wait on the user between stages.
 
-- **`Agent` to dispatch specialists** — a subagent can't spawn other agents.
-- **Pausing mid-flow to ask the user** — a subagent returns one final message and can't wait for confirmation between stages.
-
-So invoke this skill at the top level, never from inside another agent.
+The one exception is **orchestrated mode**: an orchestrator (e.g. `deliver-epic`, product-workflow plugin) dispatches an agent with a story and says so in its brief. That agent runs this skill, dispatching the specialists as nested agents, and the orchestrator stands in for the user — see "Orchestrated mode" below.
 
 ## Situate yourself first (project-agnostic)
 
@@ -42,6 +39,16 @@ If the request is a prepared story — a path under a `stories/` directory, a st
 4. **The story file is the whole product context.** Paste it into every dispatch brief (with the usual `CLAUDE.md` pointers) — never the PRD. A story that forces you to open the PRD failed its readiness checklist: tell the user and suggest re-running the story-cutting skill on it instead of compensating silently.
 
 At handback (step 6), flip the story and its backlog row to `review` — `done` is the user's call once tests pass and the change is merged.
+
+## Orchestrated mode
+
+When the brief says an orchestrator dispatched this run, the flow is the same chain with three differences:
+
+- **The go-ahead is in the brief**, the verification gate choice included, and it covers the test runs the acceptance check would otherwise offer. Don't ask for either.
+- **A decision you would bring to the user ends your turn as a question** — what is to decide, the options, your recommendation, and whether it touches scope, an acceptance criterion or user-visible behaviour. The orchestrator resumes you with the answer; record it and its reason under `## Notes` of the lifecycle file, then carry on. A fix loop still blocked after round 3 ends the turn with the blockers, the same way.
+- **Handback becomes delivery.** Once every acceptance criterion is `verified` or `handed-back`, run the `commit` skill, then the `pr` skill, on the branch and target the brief names, as a **draft**; the run's go covers them. End with a report: request URL, branch, each acceptance criterion with its status.
+
+The orchestrator owns the story's `status:` and its backlog row in this mode — leave them untouched.
 
 ## Route by description, not by name
 
@@ -160,9 +167,9 @@ On "continue feature X" or a slug already under `.claude/lifecycle/`:
 
 ## Never / Always
 
-**Never:** write application code, design a plan, or review code yourself; run `git commit` / `git push` / `git checkout -b` / `gh pr create` or any git/remote mutation; run the test suite without offering first; skip the handback (step 6); dispatch without first writing/updating the lifecycle file and persisting the brief; pretend a missing specialist is present; loop the fix-cycle past 3 rounds without escalating; mark a feature `done` while an acceptance criterion is still `pending`; quietly reopen the PRD during a story-seeded run (report the story as not self-contained instead).
+**Never:** write application code, design a plan, or review code yourself; run `git commit` / `git push` / `git checkout -b` / `gh pr create` or any git/remote mutation outside orchestrated mode's delivery; run the test suite without offering first; skip the handback (step 6); dispatch without first writing/updating the lifecycle file and persisting the brief; pretend a missing specialist is present; loop the fix-cycle past 3 rounds without escalating; mark a feature `done` while an acceptance criterion is still `pending`; quietly reopen the PRD during a story-seeded run (report the story as not self-contained instead).
 
-**Always:** hand back to the user before any irreversible action; keep the lifecycle file current; route by description match; resolve every framed acceptance criterion (`verified` or `handed-back`) before closing; keep a seeded story's `status:` and its backlog row in sync with the lifecycle.
+**Always:** hand back to the user before any irreversible action (in orchestrated mode, the run's go covers the draft request and nothing past it); keep the lifecycle file current; route by description match; resolve every framed acceptance criterion (`verified` or `handed-back`) before closing; keep a seeded story's `status:` and its backlog row in sync with the lifecycle.
 
 ## When to decline
 
