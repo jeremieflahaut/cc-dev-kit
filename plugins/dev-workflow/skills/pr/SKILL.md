@@ -41,7 +41,7 @@ Only stop if **no working path** exists for the platform (no CLI **and** no MCP)
 
 1. **Check state**: current branch ≠ default branch, commits present. Run `git status --porcelain`; if **not empty**, don't push silently:
    - list the uncommitted changes, distinguishing **tracked modified files** (often an oversight that should be in the PR → flag clearly) from **untracked files** (often WIP left aside → flag without alarm);
-   - **ask**: commit first (skill `commit`) **or** push the committed state as-is. No hard block — the user decides.
+   - **ask**: commit first (skill `commit`) **or** push the committed state as-is. No hard block — the user decides. In a `feature-flow` run in orchestrated mode, don't ask: push the committed state and list the uncommitted files in the report.
 2. **Build the title** per the project's convention from "Project conventions first" (e.g. `[1234] fix/login`); absent one, use the current branch name (e.g. branch `fix/login` → title `fix/login`).
 3. **A story delivery** — the caller hands over a story's objective sentence and its acceptance criteria with their statuses (`feature-flow` in orchestrated mode does) — **gets a fixed description** instead of the free-form one: the objective, then the criteria as bullets, `verified` ones marked ✅ and `handed-back` ones marked 👀 (the 👀 group only when there is one). Headings in the description's language; the project's conventions still apply around it.
 

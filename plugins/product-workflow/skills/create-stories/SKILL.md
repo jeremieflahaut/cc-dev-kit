@@ -41,7 +41,7 @@ The canonical definition — **owned here**; other skills reference it, never re
 ---
 id: <epic>.<n>              # e.g. 2.1
 epic: <epic number>
-status: todo                # todo | in-progress | review | done — feature-flow moves it
+status: todo                # todo | in-progress | review | done — feature-flow moves it (deliver-epic, when it runs the epic)
 depends_on: []              # story ids that must be done before this one
 repo: <path>                # only when the epic spans several repositories
 ---
