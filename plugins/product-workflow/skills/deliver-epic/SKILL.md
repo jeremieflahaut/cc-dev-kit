@@ -20,7 +20,7 @@ It dispatches agents, resumes them with `SendMessage`, and waits on the user bet
 2. **Read `<product-root>/backlog.md`** and every story file of the epic. **No stories for that epic → decline** and point to `create-stories`. A story that fails the story contract (needs the PRD to be executed) → stop and point to `create-stories` for that story. A story without `## Objective` (cut before the section existed) → list them and propose the one-sentence objective of each for the user to confirm, then write it in.
 3. **Read the project's `CLAUDE.md`** and the git/merge-request conventions it points to — branch naming, request title, ticket references, assignee, batch tracking. They travel in every story brief; this skill never restates them.
 4. **Check the executor**: dev-workflow's `feature-flow` and `pr` skills must be available (the Skill list). Absent → say so and decline — there is no story executor to hand work to.
-5. **Ask, in one message, only what is missing** to open the requests: the ticket reference(s) the conventions require, the repository of each story whose frontmatter has no `repo:` and that the backlog does not make obvious. Never create a ticket.
+5. **Ask, in one message, only what is missing** to open the requests: the ticket reference(s) the conventions require, the batch tracking the run belongs to when the conventions have one (an existing one, or a new one), the repository of each story whose frontmatter has no `repo:` and that the backlog does not make obvious. Never create a ticket.
 
 ## The execution plan
 
@@ -63,7 +63,7 @@ A decision that would change what the user approved is business, whatever its to
 - **"Where is the epic"** → the backlog rows of the epic: status, branch, request, plus open questions.
 - **A story agent blocked** (fix loop exhausted) → relay its blockers to the user; the stories stacked above it wait.
 
-Apply the project's conventions at each request transition (batch tracking, ticket status) as its `CLAUDE.md` says — this skill names the transitions, the conventions say what follows from them.
+Apply the project's conventions at each request transition — opened, retargeted to the base, merged — (batch tracking, ticket status) as its `CLAUDE.md` says — this skill names the transitions, the conventions say what follows from them.
 
 ## Resuming
 
