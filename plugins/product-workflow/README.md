@@ -3,7 +3,7 @@
 Upstream product workflow for Claude Code — the half of the lifecycle that happens *before* any code. Inspired by BMAD-METHOD (self-contained story files, one-question-at-a-time elicitation) and AIDD, trimmed to solo-dev scale: no sprints, no named personas, one product agent.
 
 ```
-idea → product-brief → product-spec → create-stories → (dev-workflow) feature-flow, one story at a time
+idea → product-brief → product-spec → create-stories → deliver-epic → (dev-workflow) feature-flow, one agent per story
 ```
 
 | Component | Type | Role |
@@ -12,6 +12,7 @@ idea → product-brief → product-spec → create-stories → (dev-workflow) fe
 | `product-brief` | skill | Socratic framing interview in the main conversation — one question per turn, always with a proposed answer to push against. Condensed into a right-sized brief. Optional step. |
 | `product-spec` | skill | Requirements document, right-sized and announced: feature spec (no epics) or product PRD (ordered epic list). Fills only the gaps the brief leaves, validates with an inline checklist. |
 | `create-stories` | skill | Cuts ONE epic into self-contained story files + a flat ordered backlog. Enriches each story with concrete code pointers, then runs the story-ready checklist. |
+| `deliver-epic` | skill | Orchestrates ONE epic from the main conversation: dispatches a background agent per story (dev-workflow's feature-flow in orchestrated mode, ending on a draft request whose description is the story's objective + its acceptance criteria), stacks the requests of one repository in backlog order, runs repositories in parallel, settles technical arbitrations with the reviewer tool and brings only business decisions and request validation to the user. Owns story statuses and the backlog's `branch` / `mr` columns during the run. |
 
 ## Artifacts (in the target repo, versioned)
 
@@ -21,7 +22,7 @@ docs/product/
 ├── prd.md                # product-spec (product scale)
 ├── specs/<slug>.md       # product-spec (feature scale)
 ├── stories/<epic>.<n>-<slug>.md   # create-stories
-└── backlog.md            # create-stories — the only tracker (no sprints)
+└── backlog.md            # create-stories, filled by deliver-epic — the only tracker (no sprints)
 ```
 
 The project's `CLAUDE.md` can name a different product-docs root; generated documents follow the **project's working language**, not the kit's English.
@@ -38,4 +39,4 @@ That's what makes stories resumable in a fresh session — and what keeps the PR
 
 ## Standalone by design
 
-The plugin works without dev-workflow — the story files stand on their own. When dev-workflow is installed, its `feature-flow` executes stories directly ("run story 2.1", "next story") and keeps story + backlog statuses in sync. Cross-plugin references are by description and degrade out loud, never fail hard.
+The plugin works without dev-workflow — the story files stand on their own. When dev-workflow is installed, its `feature-flow` executes stories directly ("run story 2.1", "next story") and keeps story + backlog statuses in sync; `deliver-epic` needs it and declines without it. Cross-plugin references are by description and degrade out loud, never fail hard.

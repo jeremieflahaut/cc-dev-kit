@@ -43,9 +43,13 @@ id: <epic>.<n>              # e.g. 2.1
 epic: <epic number>
 status: todo                # todo | in-progress | review | done — feature-flow moves it
 depends_on: []              # story ids that must be done before this one
+repo: <path>                # only when the epic spans several repositories
 ---
 
 # <id> — <title>
+
+## Objective
+One sentence: what the user can do once this story ships. It opens the story's merge request description.
 
 ## Context
 Why this story exists and the user outcome — self-contained, no "see the PRD".
@@ -87,6 +91,7 @@ No code yet in the repo? Say so and write "no sibling yet — the reference slic
 ## The story-ready checklist (per story, visibly)
 
 - [ ] **Self-contained** — concrete test: grep the story for dangling references ("as described in the PRD", "see epic", a term defined nowhere in the file).
+- [ ] **Objective** is one sentence stating the user outcome.
 - [ ] 2-5 **observable, testable** acceptance criteria.
 - [ ] **Sized for one feature-flow run** — one coherent vertical slice, one merge request a reviewer reads in one sitting; too big → cut it in two and renumber *before* going further.
 - [ ] **Nominal path only** — criteria cover what the epic delivers; variants and edge cases sit under **Out**.
@@ -100,15 +105,15 @@ Any failure → **one** re-dispatch max per story, carrying only the failed item
 `<product-root>/backlog.md` — a flat markdown table, created with this header if absent:
 
 ```
-| id | title | epic | status | depends_on |
-|---|---|---|---|---|
+| id | title | epic | status | depends_on | branch | mr |
+|---|---|---|---|---|---|---|
 ```
 
-Top-to-bottom order = intended execution order. Add this epic's stories; never reorder other epics' rows silently. **This table is the only tracker — no sprints, no sprint-status file.**
+`branch` and `mr` stay empty here — `deliver-epic` fills them while the epic runs; an older backlog without them gets the two columns added. Top-to-bottom order = intended execution order. Add this epic's stories; never reorder other epics' rows silently. **This table is the only tracker — no sprints, no sprint-status file.**
 
 ## Hand back
 
-Recap: N stories, their paths, the backlog. The commit belongs to the user (`commit` skill when present). Next: feed a story to the feature lifecycle — "run story <id>" or just "next story" — or to the test-first flow — "run story <id> test-first" / "story <id> en TDD" (its acceptance criteria become the locked failing tests). If neither orchestrator is installed (dev-workflow absent), say so — the story files stand on their own.
+Recap: N stories, their paths, the backlog. The commit belongs to the user (`commit` skill when present). Next: run the whole epic — "deliver epic <n>" (`deliver-epic`, one orchestrating conversation, one draft request per story) — or feed a story to the feature lifecycle — "run story <id>" or just "next story" — or to the test-first flow — "run story <id> test-first" / "story <id> en TDD" (its acceptance criteria become the locked failing tests). If neither orchestrator is installed (dev-workflow absent), say so — the story files stand on their own.
 
 ## Never / Always
 

@@ -1,0 +1,86 @@
+---
+name: deliver-epic
+description: Deliver a whole epic from its story files — a main-conversation orchestrator that hands each story to its own background agent (which runs dev-workflow's feature-flow and ends on a draft merge/pull request), stacks the requests of one repository in backlog order, runs stories of different repositories in parallel, settles technical arbitrations with the reviewer tool and brings only business decisions and request validation back to the user. The user talks only to this session. Use when an epic's stories are cut and the user wants them executed in a row — "deliver epic 2", "run the epic", "enchaîne les stories de l'epic 2", "lance l'epic", "livre l'epic 3". Also handles follow-ups on a running epic — a rework requested on one request ("retouche la MR de la 2.3"), a request merged, "where is the epic". NOT for cutting stories (use create-stories), NOT for a single story (hand it to feature-flow directly).
+allowed-tools: Read, Write, Edit, Grep, Glob, Bash, Agent, SendMessage, Skill, AskUserQuestion
+---
+
+# deliver-epic
+
+**The goal: on a running epic, the user only validates requests and settles business decisions.** Everything else — dispatching, stacking, rebasing, technical choices — happens here, and the user talks to this session only.
+
+This is an **orchestrator, never an executor.** Each story is executed by its own agent; this session writes no application code, runs no plan/build/review itself, and commits nothing.
+
+## Why this must run in the main conversation
+
+It dispatches agents, resumes them with `SendMessage`, and waits on the user between stories. Invoke it at the top level. The story agents it dispatches run one level below and dispatch their own specialists (nested agents), and their permission prompts surface here — which is what keeps the user in one conversation.
+
+## Situate yourself first
+
+1. **Resolve `<product-root>`** exactly as `create-stories` does, and announce it.
+2. **Read `<product-root>/backlog.md`** and every story file of the epic. **No stories for that epic → decline** and point to `create-stories`. A story that fails the story contract (needs the PRD to be executed) → stop and point to `create-stories` for that story.
+3. **Read the project's `CLAUDE.md`** and the git/merge-request conventions it points to — branch naming, request title, ticket references, assignee, batch tracking. They travel in every story brief; this skill never restates them.
+4. **Check the executor**: dev-workflow's `feature-flow` and `pr` skills must be available (the Skill list). Absent → say so and decline — there is no story executor to hand work to.
+5. **Ask, in one message, only what is missing** to open the requests: the ticket reference(s) the conventions require, the repository of each story whose frontmatter has no `repo:` and that the backlog does not make obvious. Never create a ticket.
+
+## The execution plan
+
+Build it from the backlog order and `depends_on`, then show it and get **one go** for the whole epic:
+
+- **One repository → one stack, sequential.** Its stories run one at a time in backlog order; story n+1 branches from story n's branch and its request targets it. The first branches from the base the conventions name (default branch otherwise).
+- **Different repositories → in parallel.** One story in flight per repository at most.
+- **A story starts once every `depends_on` story has its request open** — same repository: it stacks on it; other repository: the merge order is noted in the plan.
+- **Never start two stories of the same repository at once**, even when they look independent.
+
+With the plan, ask whether the stories take `feature-flow`'s code-review verification gate. The go covers the whole run up to draft requests: no further confirmation per story, per commit or per request.
+
+## Dispatching a story
+
+Dispatch one background agent per story (`run_in_background`). Its brief carries, verbatim:
+
+1. **The story file in full** — the whole product context; never the PRD.
+2. **The repository and branch setup**: work in its own git worktree of `<repo>`, on a new branch named per the conventions, created from `<base>` (the default branch or the previous story's branch). With worktree isolation available on the `Agent` call and the orchestrator in that repository, use it.
+3. **The instruction to run the `feature-flow` skill on that story in orchestrated mode** — the go-ahead is given, the code-review verification gate is `<taken|not taken>` as the user chose at the go, then `commit` and `pr` to a **draft** request targeting `<base>`, its description built from the story (see `pr`).
+4. **The conventions to apply**: the project's `CLAUDE.md` path and the ticket reference(s) for the request title.
+5. **The return contract**: end with either a **question** (see Arbitrations) or a **report** — request URL, branch, acceptance criteria with their status (`verified` / `handed-back`), anything left to the user.
+
+Before dispatching, flip the story frontmatter and its backlog row to `in-progress`, and fill the row's `branch`. On a report, flip both to `review` and fill `mr`. Announce each opened request to the user in one line — the URL **and** the criteria left to manual check.
+
+This skill owns story statuses and the backlog during the run: story agents work in worktrees and never touch `<product-root>`.
+
+## Arbitrations
+
+A story agent that hits a decision stops and returns it as a **question**. Sort it:
+
+- **Business** — scope, an acceptance criterion, behaviour a user sees, a Later item to pull in → **the user**, one question at a time, with the options and a recommendation. A question left unanswered stays open; never apply the recommendation on its behalf.
+- **Everything else** — technical design, a test strategy, a tooling workaround → **decide with the reviewer tool** (`advisor` when the session has it), then resume the agent with `SendMessage` carrying the decision and its reason; the agent records both under `## Notes` of its lifecycle file. No such tool → say so and bring the question to the user.
+
+A decision that would change what the user approved is business, whatever its topic.
+
+## While the epic runs
+
+- **Rework on a request** ("retouche la MR de la 2.3: …") → dispatch an agent on that story's branch, with the request feedback and the story file. If the requests below it in the stack are merged, it first rebases the branch on the up-to-date base; it applies the rework through `feature-flow`'s fix loop, pushes, then **rebases every branch stacked above and pushes them** (lease-protected force push). A conflict whose resolution is a business choice comes back as a question.
+- **A request merged** → flip the story and its row to `done`. Check that the request stacked on it now targets the base the merged branch went into; retarget it if the platform did not.
+- **"Where is the epic"** → the backlog rows of the epic: status, branch, request, plus open questions.
+- **A story agent blocked** (fix loop exhausted) → relay its blockers to the user; the stories stacked above it wait.
+
+Apply the project's conventions at each request transition (batch tracking, ticket status) as its `CLAUDE.md` says — this skill names the transitions, the conventions say what follows from them.
+
+## Resuming
+
+The backlog rows (`status`, `branch`, `mr`) are the run's state. On "continue epic X": reread them, check each `in-progress` story's branch and request on the remote, restate where the epic stands and the open questions, then propose the next dispatches and wait for the go.
+
+## Hand back
+
+When every story of the epic has its request open: the list of requests in merge order, per repository, with the criteria left to manual check. Merging, and declaring stories `done`, stay with the user.
+
+## Never / Always
+
+**Never:** execute a story here (plan, code, review, commit, push); dispatch two stories of one repository at once; take a business decision for the user; reopen the PRD for a story; create a ticket; merge a request or take one out of draft.
+
+**Always:** one go for the run, shown with the execution plan; keep story files and backlog rows in sync with what is in flight; announce each opened request; send every non-business decision with its reason, so the story's lifecycle notes record it.
+
+## When to decline
+
+- No stories for the epic → `create-stories`.
+- A single story → `feature-flow` directly.
+- dev-workflow absent → nothing can execute the stories; say so.
