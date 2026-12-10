@@ -26,7 +26,7 @@ The only things this skill *adds* are **two temporary guardrails** (a lock hook 
 
 ## Must run in the main conversation
 
-Run this skill in the **top-level thread.** It asks a setup question (AskUserQuestion) and dispatches subagents — a subagent can do neither. If invoked from inside a subagent, stop and report that it must be run from the main conversation.
+Run this skill in the **top-level thread.** It asks a setup question (AskUserQuestion) and pauses at the RED checkpoint for the user's sign-off — a subagent can do neither. If invoked from inside a subagent, stop and report that it must be run from the main conversation.
 
 ## Story intake (product handoff)
 

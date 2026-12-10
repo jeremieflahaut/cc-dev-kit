@@ -10,7 +10,7 @@ One document, two depths — a **feature spec** or a **product PRD**. This skill
 
 ## Why this must run in the main conversation
 
-Same two load-bearing capabilities as the sibling skills: pausing to question the user, and `Agent` to dispatch the writer. Invoke at the top level, never from inside another agent.
+This skill pauses to question the user, which a subagent cannot do. Invoke at the top level, never from inside another agent.
 
 ## Where the artifacts live
 

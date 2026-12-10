@@ -12,12 +12,7 @@ This step is **optional** in the pipeline (the equivalent of BMAD's Analysis pha
 
 ## Why this must run in the main conversation
 
-Two capabilities are load-bearing, and a subagent has neither:
-
-- **Pausing to interview the user** — the whole skill is questions.
-- **`Agent` to dispatch the writer.**
-
-So invoke this skill at the top level, never from inside another agent.
+The whole skill is questions, and a subagent cannot pause for the user. So invoke this skill at the top level, never from inside another agent.
 
 ## Where the artifacts live
 

@@ -12,12 +12,7 @@ This skill does **not** teach the agents a greenfield mode. It converts the gree
 
 ## Why this must run in the main conversation
 
-Same two load-bearing capabilities as `feature-flow`, and a subagent has neither:
-
-- **Pausing to interview the user** — the whole first step is questions.
-- **`Agent` to dispatch the builder** for the reference slice.
-
-So invoke this skill at the top level, never from inside another agent.
+The whole first step is an interview, and a subagent cannot pause for the user. So invoke this skill at the top level, never from inside another agent.
 
 ## The flow (one-shot per project)
 
