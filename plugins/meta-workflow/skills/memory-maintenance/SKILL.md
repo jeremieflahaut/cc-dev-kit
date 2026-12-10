@@ -72,7 +72,7 @@ New index lines are added separately (Edit or an appended list) — keep the one
 
 ## Guardrails
 
-- **Never commit.** Migrations land in versioned files; the user commits them via the `commit`/`mr` skills. Flag repos where push has side effects (a plugin marketplace release, a docs Pages redeploy).
+- **Never commit.** Migrations land in versioned files; the user commits them via the `commit`/`pr` skills. Flag repos where push has side effects (a plugin marketplace release, a docs Pages redeploy).
 - **Don't pull or restart** repos/stacks yourself — ask.
 - A note's `originSessionId`/`node_type` frontmatter is harness-managed and may be re-added; a fused note's `originSessionId` points at the *fusion* session, not the fact's origin — don't rely on it.
 - Losing coverage is worse than keeping noise: a *delete* whose fact lives nowhere else is a sharp deletion — say so and confirm.
