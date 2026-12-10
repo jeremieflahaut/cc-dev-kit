@@ -172,8 +172,7 @@ Hand the problem to an implementation loop with a single mandate:
 
 > Write the **minimal** implementation to satisfy the locked tests. Run the tests. Iterate until they all pass. **Never touch the locked tests.**
 
-**Delegate to the project's own coding agent** when one fits. Discover it first — check the Agent tool's available agent types and `.claude/agents/` (and `~/.claude/agents/`). With the `dev-workflow` plugin present, that's **`feature-builder`** (template-shaped, the design is clear) or **`senior-developer`** (needs judgment — bug-shaped, cross-cutting, or non-obvious). Fall back to writing the implementation **inline** only if no project agent fits.
-
+Write the implementation **inline** when the locked tests pin a change of a file or two: this session already holds the tests and the conventions. **Delegate to the project's own coding agent** when the implementation is a sizeable piece of its own — several files, a new module — or needs that agent's judgment. Discover it first — check the Agent tool's available agent types and `.claude/agents/` (and `~/.claude/agents/`). With the `dev-workflow` plugin present, that's **`feature-builder`** (template-shaped, the design is clear) or **`senior-developer`** (needs judgment — bug-shaped, cross-cutting, or non-obvious).
 The guardrails apply to delegated work too (hooks are session-global). But **also pass "do not modify the tests" in the delegation prompt** as belt-and-suspenders — `PreToolUse` may not fire inside every subagent context, so the instruction is a second line of defence.
 
 The Stop hook keeps re-running the suite and blocking until green, so the loop is effectively hands-free once dispatched.
