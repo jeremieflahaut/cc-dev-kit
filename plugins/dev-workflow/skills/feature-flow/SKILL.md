@@ -59,7 +59,7 @@ Match a stage to an agent on the **semantics of its description** — role *and*
 | Plan a multi-file / cross-component change | "returns an implementation plan", "does NOT write code" | `architect` |
 | Implement, following existing patterns | "writes the actual code following conventions" | `feature-builder` |
 | Investigate / judgment refactor / gnarly bug | "explains tradeoffs", "surfaces latent bugs" | `senior-developer` |
-| Review pending changes, read-only | "returns a prioritized list of violations" | `code-reviewer` |
+| Review pending changes, read-only | "returns a prioritized list of findings" | `code-reviewer` |
 | Domain-specific work (frontend, infra, data…) | check its description | varies |
 
 Prefer a domain specialist over the generic builder when the files fall in that domain. If a stage's role has no matching agent, **skip it out loud** — tell the user, don't quietly absorb the responsibility.
