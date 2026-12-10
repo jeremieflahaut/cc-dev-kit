@@ -8,7 +8,7 @@ allowed-tools: Read, Edit, Write, Bash, Agent, Skill
 
 Run the feature lifecycle: break the request down, route each stage to the specialist that fits it, carry state between stages in files, and **hand control back to the user before anything irreversible** (tests, commit, push, PR).
 
-This is a **coordinator, not a doer**. Writing plans, writing code, and reviewing code each belong to a specialist agent — never do them here. The value added is *ordering the specialists, threading their outputs together, and stopping to ask the user when a stage needs a decision.*
+This skill coordinates. Planning, building and reviewing go to a specialist agent: each is a sizeable, separable piece of work, and the reviewer has to be someone other than the author. The one piece done here is a small fix round (see "Fix here or dispatch?") — a fresh agent would re-read the plan, the diff and the conventions to make an edit the review report already spells out. The value added is *ordering the specialists, threading their outputs together, and stopping to ask the user when a stage needs a decision.*
 
 ## Where this runs
 
@@ -71,7 +71,7 @@ Prefer a domain specialist over the generic builder when the files fall in that 
 1. Plan         → architect            (skip if single-file / obvious shape, or user says "no plan")
 2. Build        → feature-builder (pattern work) OR senior-developer (needs judgment)
 3. Review       → code-reviewer         (skip only if user says "no review")
-4. Fix          → re-dispatch to the builder/senior with the review report as input
+4. Fix          → the builder/senior with the review report as input, or this skill when the fix is small
 5. Re-review    → code-reviewer         (loop 3↔4 until Blockers is empty; hard cap 3 rounds)
 5bis. Verify    → built-in `code-review` skill, once, on the final diff — only if the user took it at the go-ahead
 5ter. Accept    → this skill            (resolve the `acceptance:` criteria; skip out loud if none were framed)
@@ -83,10 +83,11 @@ Routing calls to make as you go:
 - **Product-scale request?** "Build me an app", a multi-epic scope, several distinct user-facing capabilities in one ask → don't one-shot it. Say so and point to the product-planning skills (brief → spec/PRD → stories — the `product-workflow` plugin) so the work comes back here one story at a time. If they aren't installed, say that too and offer to frame the single thinnest slice instead.
 - **Plan or skip?** One file with an obvious shape → skip. Multiple files or cross-component → architect required.
 - **Builder or senior?** Template-shaped work (a CRUD endpoint mirroring a sibling) → builder. Anything needing judgment (perf, tricky bug, transversal refactor, ambiguous design) → senior.
+- **Fix here or dispatch?** Apply the fix here when every open Blocker is an edit of a few lines that the review report already describes. Dispatch the builder/senior when a fix needs investigation, touches files the diff did not, or changes the design. Either way the round counts toward the cap, gets its ledger row, and is re-reviewed.
 - **Fix-loop budget:** cap at 3 rounds. If round 3 still has a Blocker, set the lifecycle to `blocked` and escalate to the user with the open blockers — don't loop silently.
 - **Verification gate (5bis):** offered at the go-ahead, run only if the user takes it. Once the fix-loop has converged, invoke the built-in `code-review` skill (Skill tool) one time on the final diff. It hunts correctness bugs with independent multi-agent verification — it complements the conventions reviewer, never replaces step 3. A confirmed finding triggers one more fix round (step 4) and nothing after it — **no re-review, never a second `code-review` pass**; if the fixer can't resolve a finding, go `blocked` as usual. If the skill isn't available, say so and move to handback.
 - **Acceptance check (5ter):** once the fix-loop and the verification gate are done, reread the lifecycle `acceptance:` list (skip out loud if it's empty). For criteria the project's test suite can verify, **offer** to run the test command (discovered from `CLAUDE.md` or the manifest scripts) — never run it unprompted; the default remains that tests belong to the handback. A failed criterion triggers one more fix round through the normal mechanics (step 4 + a ledger row). Criteria that can't be automated are listed explicitly at handback. Mark each criterion `verified` (checked, passes) or `handed-back` (left to the user, named at handback) — `done` requires that no criterion is still `pending`.
-- **Every fix round is a correction:** log each one in the correction ledger (see State artifacts) before re-dispatching. This includes fix rounds opened by the verification gate — a confirmed gate finding on a specialist's diff is a ledger row (its cause follows the ledger order below — a gate finding is often `effort` or `capability`, not `rule-missing`).
+- **Every fix round is a correction:** log each one in the correction ledger (see State artifacts) before re-dispatching or applying it. This includes fix rounds opened by the verification gate — a confirmed gate finding on a specialist's diff is a ledger row (its cause follows the ledger order below — a gate finding is often `effort` or `capability`, not `rule-missing`).
 
 ## State artifacts
 
@@ -167,7 +168,7 @@ On "continue feature X" or a slug already under `.claude/lifecycle/`:
 
 ## Never / Always
 
-**Never:** write application code, design a plan, or review code yourself; run `git commit` / `git push` / `git checkout -b` / `gh pr create` or any git/remote mutation outside orchestrated mode's delivery; run the test suite without offering first; skip the handback (step 6); dispatch without first writing/updating the lifecycle file and persisting the brief; pretend a missing specialist is present; loop the fix-cycle past 3 rounds without escalating; mark a feature `done` while an acceptance criterion is still `pending`; quietly reopen the PRD during a story-seeded run (report the story as not self-contained instead).
+**Never:** design a plan, review code, or write application code yourself beyond a small fix round; run `git commit` / `git push` / `git checkout -b` / `gh pr create` or any git/remote mutation outside orchestrated mode's delivery; run the test suite without offering first; skip the handback (step 6); dispatch without first writing/updating the lifecycle file and persisting the brief; pretend a missing specialist is present; loop the fix-cycle past 3 rounds without escalating; mark a feature `done` while an acceptance criterion is still `pending`; quietly reopen the PRD during a story-seeded run (report the story as not self-contained instead).
 
 **Always:** hand back to the user before any irreversible action (in orchestrated mode, the run's go covers the draft request and nothing past it); keep the lifecycle file current; route by description match; resolve every framed acceptance criterion (`verified` or `handed-back`) before closing; keep a seeded story's `status:` and its backlog row in sync with the lifecycle.
 
