@@ -50,7 +50,7 @@ idea
              ├─ deliver-epic ────────────────▶ one background agent per story:
              │  one conversation for the epic  feature-flow (orchestrated) ──▶ commit ──▶ pr (draft)
              │
-             └─ a single story ──────────────▶ feature-flow or tdd ──▶ commit ──▶ pr
+             └─ a single story ──────────────▶ feature-flow or tdd, then on your ask: commit, pr
                 "run story 1.3", "next story"
 ```
 
