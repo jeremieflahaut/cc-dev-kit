@@ -32,7 +32,7 @@ Build it from the backlog order and `depends_on`, then show it and get **one go*
 - **A `depends_on` in the same repository is met once that story's request is open** — the story stacks on it. **One in another repository is met only once that story is `done`** (merged); the plan says which stories wait on a merge.
 - **Never start two stories of the same repository at once**, even when they look independent.
 
-With the plan, ask whether the stories take `feature-flow`'s code-review verification gate. The go covers the whole run up to draft requests: no further confirmation per story, per commit or per request.
+With the plan, say which stories take `feature-flow`'s code-review verification gate — by default those that touch real data or a third-party system, per `feature-flow` — and let the user change it. The go covers the whole run up to draft requests: no further confirmation per story, per commit or per request.
 
 ## Dispatching a story
 
