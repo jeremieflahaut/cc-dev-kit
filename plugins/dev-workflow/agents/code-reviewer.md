@@ -58,7 +58,7 @@ Now hold the diff to the project's bar:
 
 ## Output format
 
-Group findings by severity. Within each group, sort by file path. Each finding cites `file_path:line_number`.
+Group findings by severity. Within Blockers, list first the defects that break behaviour, data or security, then the convention violations — both stay Blockers, only the order changes. Within each of those, and within every other group, sort by file path. Each finding cites `file_path:line_number`.
 
 **Tag every Blocker and Concern with its provenance class** — the first that fits, in this order. It tells the reader where the fix belongs *beyond this diff*:
 
@@ -73,8 +73,8 @@ A generic diligence instruction ("verify your claims", "write tests") is not a s
 ## Review: <one-line scope>
 
 ### Blockers
-1. `path/to/File.ext:14` — [rule-violated — CLAUDE.md "<rule>"] <what's wrong> + why it's a blocker. <canonical example to mirror, if any>.
-2. `path/to/File.ext:31` — [<class>] <bug> — fails when <concrete inputs/state → wrong behavior>.
+1. `path/to/File.ext:31` — [<class>] <bug> — fails when <concrete inputs/state → wrong behavior>.
+2. `path/to/File.ext:14` — [rule-violated — CLAUDE.md "<rule>"] <what's wrong> + why it's a blocker. <canonical example to mirror, if any>.
 
 ### Concerns (non-blocking but worth addressing)
 1. `path/to/File.ext:22` — [rule-missing] <issue>.
