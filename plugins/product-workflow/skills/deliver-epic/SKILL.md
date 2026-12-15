@@ -8,7 +8,7 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, Agent, SendMessage, Skill, A
 
 **The goal: on a running epic, the user only validates requests and settles business decisions.** Everything else — dispatching, stacking, rebasing, technical choices — happens here, and the user talks to this session only.
 
-This is an **orchestrator, never an executor.** Each story is executed by its own agent; this session writes no application code, runs no plan/build/review itself, and commits nothing.
+This is an **orchestrator, never an executor.** Each story is executed by its own agent; this session writes no application code, runs no plan/build/review itself — the epic review is dispatched too — and commits nothing.
 
 ## Why this must run in the main conversation
 
@@ -75,9 +75,9 @@ The backlog rows (`status`, `branch`, `mr`) are the run's state. On "continue ep
 
 ## Epic review
 
-Each story's review sees one story's diff. What only the whole epic shows — code a later story copied from an earlier one instead of sharing it, two stories solving the same thing differently, near-identical files written side by side — slips through every one of them.
+Each story's review sees one story's diff. What only the whole epic shows — code a later story copied from an earlier one instead of sharing it, a duplication one review deferred until a later story that no later review checked, two stories solving the same thing differently, near-identical files written side by side — slips through them.
 
-When every story of a repository has its request open, dispatch the code reviewer (route by description) once on that repository's cumulative diff: from the base of the stack to its top branch. Run it on the `fable` model when the `Agent` call offers it, the session's model otherwise. Its brief names that scope and asks for what spans stories — duplication across them, inconsistencies between them — not a re-review of each story. Read-only: its findings go to the user with the hand back, each with the stories it spans; a fix the user asks for goes through the rework path, and each one is a ledger row.
+When every story of a repository has its request open, dispatch the code reviewer (route by description) once on that repository's cumulative diff: from the base of the stack to its top branch. Run it on the `fable` model when the `Agent` call offers it, the session's model otherwise. Its brief names that scope and asks for what spans stories — duplication across them or within one, inconsistencies between them — not a re-review of each story; factoring that duplication is in scope here, not a refactor to defer. Read-only: its findings go to the user with the hand back, each with the stories it spans, and the user decides what follows from them.
 
 ## Hand back
 

@@ -27,7 +27,7 @@ The half of the lifecycle *before* any code. Inspired by BMAD-METHOD and AIDD, t
 - `product-brief` (skill) — socratic framing interview, one question per turn with a proposed answer to push against → right-sized `docs/product/brief.md`. Optional.
 - `product-spec` (skill) — requirements document, right-sized and announced: feature spec (no epics) or product PRD (ordered epics), validated by an inline checklist.
 - `create-stories` (skill) — cuts one epic into **self-contained story files** + a flat ordered backlog. The contract: executing a story needs only the story file + `CLAUDE.md` — that's what `feature-flow` runs on ("next story").
-- `deliver-epic` (skill) — runs a whole epic from one conversation: one background agent per story (feature-flow → draft request), requests of one repository stacked in backlog order, repositories in parallel, technical arbitrations settled with the reviewer tool — the user only validates requests and settles business decisions. Needs `dev-workflow`.
+- `deliver-epic` (skill) — runs a whole epic from one conversation: one background agent per story (feature-flow → draft request), requests of one repository stacked in backlog order, repositories in parallel, technical arbitrations settled with the reviewer tool, then one review per repository of the epic's cumulative diff for what no story review can see — the user only validates requests and settles business decisions. Needs `dev-workflow`.
 
 ### `meta-workflow` — Claude Code asset authoring & improvement
 

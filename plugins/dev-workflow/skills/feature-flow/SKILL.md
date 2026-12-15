@@ -74,7 +74,7 @@ Prefer a domain specialist over the generic builder when the files fall in that 
 3. Review       → code-reviewer         (skip only if user says "no review")
 4. Fix          → the builder/senior with the review report as input, or this skill when the fix is small
 5. Re-review    → code-reviewer, on what the fix changed (loop 3↔4 until Blockers is empty; hard cap 3 rounds)
-5bis. Verify    → built-in `code-review` skill, once, on the final diff — only if the user took it at the go-ahead
+5bis. Verify    → built-in `code-review` skill, once, on the final diff — by default when the change touches real data or a third-party system, otherwise only if the user took it at the go-ahead
 5ter. Accept    → this skill            (resolve the `acceptance:` criteria; skip out loud if none were framed)
 6. Hand back    → user                  (commit, push, PR — never automated, never skipped; tests too, unless the project has you run them)
 ```
