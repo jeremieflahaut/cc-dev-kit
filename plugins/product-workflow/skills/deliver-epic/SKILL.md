@@ -19,8 +19,9 @@ It dispatches agents, resumes them with `SendMessage`, and waits on the user bet
 1. **Resolve `<product-root>`** exactly as `create-stories` does, and announce it.
 2. **Read `<product-root>/backlog.md`** and every story file of the epic. **No stories for that epic → decline** and point to `create-stories`. A story that fails the story contract (needs the PRD to be executed) → stop and point to `create-stories` for that story. A story without `## Objective` (cut before the section existed) → list them and propose the one-sentence objective of each for the user to confirm, then write it in.
 3. **Read the project's `CLAUDE.md`** and the git/merge-request conventions it points to — branch naming, request title, ticket references, assignee, batch tracking. They travel in every story brief; this skill never restates them.
-4. **Check the executor**: dev-workflow's `feature-flow` and `pr` skills must be available (the Skill list). Absent → say so and decline — there is no story executor to hand work to.
-5. **Ask, in one message, only what is missing** to open the requests: the ticket reference(s) the conventions require, the batch tracking the run belongs to when the conventions have one (an existing one, or a new one), the repository of each story whose frontmatter has no `repo:` and that the backlog does not make obvious. Never create a ticket.
+4. **Read the epic's own conventions**: a `## Conventions` section of `<product-root>/backlog.md`, when there is one, holds the rules that override the project's for this work — a branch base, request rules. It travels verbatim in every story brief and wins over `CLAUDE.md` where they differ. No section → the project's conventions alone.
+5. **Check the executor**: dev-workflow's `feature-flow` and `pr` skills must be available (the Skill list). Absent → say so and decline — there is no story executor to hand work to.
+6. **Ask, in one message, only what is missing** to open the requests: the ticket reference(s) the conventions require, the batch tracking the run belongs to when the conventions have one (an existing one, or a new one), the repository of each story whose frontmatter has no `repo:` and that the backlog does not make obvious. Never create a ticket.
 
 ## The execution plan
 
@@ -40,10 +41,13 @@ Dispatch one background agent per story (`run_in_background`), of a type that ha
 1. **The story file in full** — the whole product context; never the PRD.
 2. **The repository and branch setup**: work in its own git worktree of `<repo>`, on a new branch named per the conventions, created from `<base>` (the default branch or the previous story's branch). With worktree isolation available on the `Agent` call and the orchestrator in that repository, use it.
 3. **The instruction to run the `feature-flow` skill on that story in orchestrated mode** — the go-ahead is given, the code-review verification gate is `<taken|not taken>` as the user chose at the go, then `commit` and `pr` to a **draft** request targeting `<base>`, its description built from the story (see `pr`).
-4. **The conventions to apply**: the project's `CLAUDE.md` path and the ticket reference(s) for the request title.
-5. **The return contract**: end with either a **question** (see Arbitrations) or a **report** — request URL, branch, acceptance criteria with their status (`verified` / `handed-back`), anything left to the user.
+4. **The conventions to apply**: the project's `CLAUDE.md` path, the backlog's `## Conventions` section verbatim when there is one, and the ticket reference(s) for the request title.
+5. **The context only this session holds**: what this conversation knows that bears on the story and that the story agent will not load — it inherits the project's `CLAUDE.md`, not this session's memory notes nor what the user said here. Pass the relevant part verbatim; leave out what the story file or `CLAUDE.md` already carries.
+6. **The return contract**: end with either a **question** (see Arbitrations) or a **report** — request URL, branch, acceptance criteria with their status (`verified` / `handed-back`), what binds the stories after it, anything left to the user.
 
 Before dispatching, flip the story frontmatter and its backlog row to `in-progress`, and fill the row's `branch`. On a report, flip both to `review` and fill `mr`. Announce each opened request to the user in one line — the URL **and** the criteria left to manual check.
+
+**Carry what binds forward.** A report names what binds the stories after it: the contract the story produced that later code uses (routes, payloads, names) and the decisions taken during its run. Write it into a `## Decided upstream` section of every story of the epic whose `depends_on` names that story — before `## Implementation notes`, appended under a line naming the source story, never rewriting what is there — and do it before dispatching any of them. The story file stays the whole product context: a story agent never has to find an earlier story's lifecycle, which lived in a worktree that is gone.
 
 This skill owns story statuses and the backlog during the run: story agents work in worktrees and never touch `<product-root>`.
 
@@ -77,7 +81,7 @@ When every story of the epic has its request open: the list of requests in merge
 
 **Never:** execute a story here (plan, code, review, commit, push); dispatch two stories of one repository at once; take a business decision for the user; reopen the PRD for a story; create a ticket; merge a request or take one out of draft.
 
-**Always:** one go for the run, shown with the execution plan; keep story files and backlog rows in sync with what is in flight; announce each opened request; send every non-business decision with its reason, so the story's lifecycle notes record it.
+**Always:** one go for the run, shown with the execution plan; keep story files and backlog rows in sync with what is in flight; carry what a story binds into the stories that depend on it before dispatching them; announce each opened request; send every non-business decision with its reason, so the story's lifecycle notes record it.
 
 ## When to decline
 

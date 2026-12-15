@@ -59,11 +59,13 @@ Why this story exists and the user outcome — self-contained, no "see the PRD".
 **Out:** … — including the Later items this story touches, each with what would reopen it.
 
 ## Acceptance criteria
-2-5 observable checks — a test or a look at the running product decides each one.
+2-5 observable checks — a test or a look at the running product decides each one. A criterion only the running product can decide says how it is proven: the account, the data, the path to take.
 
 ## Implementation notes
 <!-- filled by create-stories -->
 ```
+
+While it runs the epic, `deliver-epic` adds a `## Decided upstream` section before `## Implementation notes`: what the stories this one depends on bind (the contract they produced, the decisions taken during their run). Cutting never writes it.
 
 ## Dispatch the writer
 
@@ -92,7 +94,7 @@ No code yet in the repo? Say so and write "no sibling yet — the reference slic
 
 - [ ] **Self-contained** — concrete test: grep the story for dangling references ("as described in the PRD", "see epic", a term defined nowhere in the file).
 - [ ] **Objective** is one sentence stating the user outcome.
-- [ ] 2-5 **observable, testable** acceptance criteria.
+- [ ] 2-5 **observable, testable** acceptance criteria; one that only the running product decides names how it is proven.
 - [ ] **Sized for one feature-flow run** — one coherent vertical slice, one merge request a reviewer reads in one sitting; too big → cut it in two and renumber *before* going further.
 - [ ] **Nominal path only** — criteria cover what the epic delivers; variants and edge cases sit under **Out**.
 - [ ] `depends_on` declared and pointing at real ids.
@@ -111,13 +113,15 @@ Any failure → **one** re-dispatch max per story, carrying only the failed item
 
 `branch` and `mr` stay empty here — `deliver-epic` fills them while the epic runs; an older backlog without them gets the two columns added. Top-to-bottom order = intended execution order. Add this epic's stories; never reorder other epics' rows silently. **This table is the only tracker — no sprints, no sprint-status file.**
 
+A `## Conventions` section above the table, when the user writes one, holds the rules that override the project's for this work — a branch base, request rules. `deliver-epic` hands it to every story agent. Leave it as it is.
+
 ## Hand back
 
 Recap: N stories, their paths, the backlog. The commit belongs to the user (`commit` skill when present). Next: run the whole epic — "deliver epic <n>" (`deliver-epic`, one orchestrating conversation, one draft request per story) — or feed a story to the feature lifecycle — "run story <id>" or just "next story" — or to the test-first flow — "run story <id> test-first" / "story <id> en TDD" (its acceptance criteria become the locked failing tests). If neither orchestrator is installed (dev-workflow absent), say so — the story files stand on their own.
 
 ## Never / Always
 
-**Never:** cut two epics in one run; invent sprints or a status file; write outside `<product-root>`; create a story with a status other than `todo`; put technical design in the implementation notes; duplicate or renumber existing ids silently; commit or push.
+**Never:** cut two epics in one run; invent sprints or a status file; write outside `<product-root>`; create a story with a status other than `todo`; put technical design in the implementation notes; duplicate or renumber existing ids silently; rewrite a story's `## Decided upstream` or the backlog's `## Conventions`; commit or push.
 
 **Always:** verify the self-containment contract with a real grep; keep the backlog in sync with the story files; paste the template verbatim into the dispatch; announce epic, root, and language before dispatching.
 
