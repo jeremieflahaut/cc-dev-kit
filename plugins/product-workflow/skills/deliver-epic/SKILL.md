@@ -73,15 +73,21 @@ Apply the project's conventions at each request transition — opened, retargete
 
 The backlog rows (`status`, `branch`, `mr`) are the run's state. On "continue epic X": reread them, check each `in-progress` story's branch and request on the remote — an `in-progress` story with no pushed branch restarts from scratch, said out loud — restate where the epic stands and the open questions, then propose the next dispatches and wait for the go.
 
+## Epic review
+
+Each story's review sees one story's diff. What only the whole epic shows — code a later story copied from an earlier one instead of sharing it, two stories solving the same thing differently, near-identical files written side by side — slips through every one of them.
+
+When every story of a repository has its request open, dispatch the code reviewer (route by description) once on that repository's cumulative diff: from the base of the stack to its top branch. Run it on the `fable` model when the `Agent` call offers it, the session's model otherwise. Its brief names that scope and asks for what spans stories — duplication across them, inconsistencies between them — not a re-review of each story. Read-only: its findings go to the user with the hand back, each with the stories it spans; a fix the user asks for goes through the rework path, and each one is a ledger row.
+
 ## Hand back
 
-When every story of the epic has its request open: the list of requests in merge order, per repository, with the criteria left to manual check. Merging stays with the user; a story becomes `done` only once its request is merged.
+When every story of the epic has its request open: the epic review's findings per repository, then the list of requests in merge order, per repository, with the criteria left to manual check. Merging stays with the user; a story becomes `done` only once its request is merged.
 
 ## Never / Always
 
 **Never:** execute a story here (plan, code, review, commit, push); dispatch two stories of one repository at once; take a business decision for the user; reopen the PRD for a story; create a ticket; merge a request or take one out of draft.
 
-**Always:** one go for the run, shown with the execution plan; keep story files and backlog rows in sync with what is in flight; carry what a story binds into the stories that depend on it before dispatching them; announce each opened request; send every non-business decision with its reason, so the story's lifecycle notes record it.
+**Always:** one go for the run, shown with the execution plan; an epic review per repository before the hand back; keep story files and backlog rows in sync with what is in flight; carry what a story binds into the stories that depend on it before dispatching them; announce each opened request; send every non-business decision with its reason, so the story's lifecycle notes record it.
 
 ## When to decline
 
