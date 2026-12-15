@@ -150,6 +150,8 @@ A specialist has no memory of this conversation. Every `Agent` prompt must carry
 3. **The scope fence** — "Only these files. Don't run tests. Don't commit." Align it with the agent's own limits (architect doesn't code; reviewer doesn't fix).
 4. **Where upstream context lives** — point to the project `CLAUDE.md`, the plan file, the review file, as relevant.
 
+A brief carries what is decided — the request or story, the user's decisions, the plan — and prescribes nothing beyond it. A component, a fallback, an error code or a comment the decisions do not name is the specialist's call, made against the project's conventions; check the brief against the story before sending it. A choice that would change what the user approved goes back to the user as a question, never into a brief.
+
 **Persist every brief.** Before each dispatch, append the exact prompt you are sending to `.claude/lifecycle/<slug>.briefs.md` — one section per dispatch, headed `## <step> — <agent> — <ISO timestamp>` — and record that heading in the matching `agents_invoked` entry (`brief:`). The lifecycle file says *where* the flow was; the briefs file says *exactly what the agent in flight was told*. A session that dies mid-build resumes from the verbatim brief, not from a coarse step name.
 
 After each return, **verify the artifact is at the expected path**. If the agent wrote it elsewhere or only in chat, move it into place before continuing.
