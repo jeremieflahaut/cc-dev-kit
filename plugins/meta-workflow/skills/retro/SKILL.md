@@ -108,6 +108,8 @@ tradeoff); **rule-missing** → add the rule to that agent's instructions or the
 come from agents that inherit it; **capability** → move that agent to a more capable `model`, or
 keep the review gate that caught it — never a rule, since none would have prevented it.
 
+Before proposing an effort, read the level the agent actually ran at: its `effort` frontmatter, otherwise the session's setting for its model — an agent with no `effort:` on the session's model inherits the session level. A proposal that does not go above that level changes nothing: the rows then belong to the review that caught them, or to a higher level that has to be argued for.
+
 When applying:
 
 - memories → only if the user has a memory system enabled. Write to its memory directory (the layout
