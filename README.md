@@ -36,6 +36,37 @@ For building and improving the tooling itself, not application code.
 - `retro` (skill) — offline retrospective ("Dream") over your past sessions: a bundled extractor sweeps the local transcripts and distills recurring friction (your corrections, tool errors, permission rejections), then proposes durable fixes (memory notes, CLAUDE.md rules, hooks). Applies nothing without approval. Good as a weekly habit.
 - `memory-maintenance` (skill) — triages the project's existing auto-memory notes: keep, merge duplicates, promote to a versioned file (CLAUDE.md / conventions), fold into a skill/agent, or delete — verifying real coverage before acting, executing in safe→risky waves, never committing. Complements `retro`: retro mines past sessions to propose *new* notes; this one tidies the notes that already exist.
 
+## How `product-workflow` and `dev-workflow` fit together
+
+`product-workflow` decides *what* to build and cuts it into stories; `dev-workflow` builds one story at a time. They meet at one artifact: the **story file**.
+
+```
+product-workflow                              dev-workflow
+idea
+ └─ product-brief   (optional)   brief.md
+     └─ product-spec             feature spec, or PRD with ordered epics
+         └─ create-stories       one epic → stories/<epic>.<n>-<slug>.md + backlog.md
+             │
+             ├─ deliver-epic ────────────────▶ one background agent per story:
+             │  one conversation for the epic  feature-flow (orchestrated) ──▶ commit ──▶ pr (draft)
+             │
+             └─ a single story ──────────────▶ feature-flow or tdd ──▶ commit ──▶ pr
+                "run story 1.3", "next story"
+```
+
+| Seam | What crosses it |
+|---|---|
+| Story → build | The story file, pasted whole into every dispatch — never the PRD. Its acceptance criteria become `feature-flow`'s acceptance list (Frame is skipped) or `tdd`'s locked failing tests. |
+| Progress | The story's `status:` and its backlog row: `todo → in-progress → review`, moved by `deliver-epic` during its run (it also fills `branch` / `mr`), or by `feature-flow` / `tdd` on a single story. `done` means merged — the user's call. |
+| Build → request | The story's objective and each criterion with its status: `pr` turns them into the description (✅ verified, 👀 left to check by hand). |
+
+### How I use it
+
+- Brief and spec in conversation, then stories cut one epic at a time.
+- The product docs live at the root of a workspace spanning several repositories, outside git; the workspace `CLAUDE.md` names that root, so every skill finds it.
+- An epic runs through `deliver-epic`, from one conversation: I give one go on the execution plan, then only answer business questions and review the draft requests as they open. Technical arbitrations are settled with the reviewer tool; requests of one repository stack in backlog order, repositories run in parallel.
+- A single story — outside an epic, or picked up on its own — goes straight to `feature-flow` (or `tdd`) in a session opened in the repository it targets.
+
 ## Install (any machine)
 
 ```bash
