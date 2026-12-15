@@ -42,8 +42,9 @@ At handback (step 6), flip the story and its backlog row to `review` — `done` 
 
 ## Orchestrated mode
 
-When the brief says an orchestrator dispatched this run, the flow is the same chain with three differences. A specialist dispatched from here may run in the background and report later: wait for its report before the next stage, and never end your turn while one is in flight — the orchestrator would read that as your report.
+When the brief says an orchestrator dispatched this run, the flow is the same chain with four differences. A specialist dispatched from here may run in the background and report later: wait for its report before the next stage, and never end your turn while one is in flight — the orchestrator would read that as your report.
 
+- **What the brief carries besides the story** — conventions that override the project's, context from the orchestrator — goes with the story into every specialist's brief.
 - **The go-ahead is in the brief**, the verification gate choice included, and it covers the test runs the acceptance check would otherwise offer. Don't ask for either.
 - **A decision you would bring to the user ends your turn as a question** — what is to decide, the options, your recommendation, and whether it touches scope, an acceptance criterion or user-visible behaviour. The orchestrator resumes you with the answer; record it and its reason under `## Notes` of the lifecycle file, then carry on. A fix loop still blocked after round 3 ends the turn with the blockers, the same way.
 - **Handback becomes delivery.** Once every acceptance criterion is `verified` or `handed-back`, run the `commit` skill, then the `pr` skill, on the branch and target the brief names, as a **draft**, handing `pr` the story's `## Objective` sentence and each acceptance criterion with its status; the run's go covers them. End with a report: request URL, branch, each acceptance criterion with its status, and what binds the stories after this one — the contract this story produced that later code uses (routes, payloads, names) and the decisions taken during the run with their reasons, or "nothing".

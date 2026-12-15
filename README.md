@@ -58,6 +58,8 @@ idea
 |---|---|
 | Story → build | The story file, pasted whole into every dispatch — never the PRD. Its acceptance criteria become `feature-flow`'s acceptance list (Frame is skipped) or `tdd`'s locked failing tests. |
 | Progress | The story's `status:` and its backlog row: `todo → in-progress → review`, moved by `deliver-epic` during its run (it also fills `branch` / `mr`), or by `feature-flow` / `tdd` on a single story. `done` means merged — the user's call. |
+| Story → later stories | What a story binds — the contract it produced, the decisions taken during its run — written by `deliver-epic` into a `## Decided upstream` section of every story that depends on it, so the story file stays the whole product context. |
+| Epic conventions | An optional `## Conventions` section of the backlog — rules that override the project's for this work, like a branch base — handed by `deliver-epic` to every story agent. |
 | Build → request | The story's objective and each criterion with its status: `pr` turns them into the description (✅ verified, 👀 left to check by hand). |
 
 ### How I use it
