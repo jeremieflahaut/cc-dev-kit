@@ -59,13 +59,13 @@ Why this story exists and the user outcome — self-contained, no "see the PRD".
 **Out:** … — including the Later items this story touches, each with what would reopen it.
 
 ## Acceptance criteria
-2-5 observable checks — a test or a look at the running product decides each one. A criterion only the running product can decide says how it is proven: the account, the data, the path to take.
+2-5 observable checks — a test or a look at the running product decides each one. A criterion only the running product can decide is written as an acceptance step: what to run or open, with which account and data, and what must be observed — precise enough for the session running the epic to play it without asking.
 
 ## Implementation notes
 <!-- filled by create-stories -->
 ```
 
-While it runs the epic, `deliver-epic` adds a `## Decided upstream` section before `## Implementation notes`: what the stories this one depends on bind (the contract they produced, the decisions taken during their run). Cutting never writes it.
+While it runs the epic, `deliver-epic` adds a `## Decided upstream` section before `## Implementation notes`: what the stories this one depends on bind (the contract they produced, the decisions taken during their run). It also notes under each acceptance step what was observed when it played it. Cutting never writes either.
 
 ## Dispatch the writer
 
@@ -94,7 +94,7 @@ No code yet in the repo? Say so and write "no sibling yet — the reference slic
 
 - [ ] **Self-contained** — concrete test: grep the story for dangling references ("as described in the PRD", "see epic", a term defined nowhere in the file).
 - [ ] **Objective** is one sentence stating the user outcome.
-- [ ] 2-5 **observable, testable** acceptance criteria; one that only the running product decides names how it is proven.
+- [ ] 2-5 **observable, testable** acceptance criteria; one that only the running product decides is an acceptance step that can be played as written.
 - [ ] **Sized for one feature-flow run** — one coherent vertical slice, one merge request a reviewer reads in one sitting; too big → cut it in two and renumber *before* going further.
 - [ ] **Nominal path only** — criteria cover what the epic delivers; variants and edge cases sit under **Out**.
 - [ ] `depends_on` declared and pointing at real ids.

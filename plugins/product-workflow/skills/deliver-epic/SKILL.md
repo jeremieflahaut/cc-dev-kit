@@ -8,7 +8,7 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, Agent, SendMessage, Skill, A
 
 **The goal: on a running epic, the user only validates requests and settles business decisions.** Everything else — dispatching, stacking, rebasing, technical choices — happens here, and the user talks to this session only.
 
-This is an **orchestrator, never an executor.** Each story is executed by its own agent; this session writes no application code, runs no plan/build/review itself — the epic review is dispatched too — and commits nothing.
+This is an **orchestrator, never an executor.** Each story is executed by its own agent; this session writes no application code, runs no plan/build/review itself — the epic review is dispatched too — and commits nothing. It does play each story's acceptance steps.
 
 ## Why this must run in the main conversation
 
@@ -21,7 +21,7 @@ It dispatches agents, resumes them with `SendMessage`, and waits on the user bet
 3. **Read the project's `CLAUDE.md`** and the git/merge-request conventions it points to — branch naming, request title, ticket references, assignee, batch tracking. They travel in every story brief; this skill never restates them.
 4. **Read the epic's own conventions**: a `## Conventions` section of `<product-root>/backlog.md`, when there is one, holds the rules that override the project's for this work — a branch base, request rules. It travels verbatim in every story brief and wins over `CLAUDE.md` where they differ. No section → the project's conventions alone.
 5. **Check the executor**: dev-workflow's `feature-flow` and `pr` skills must be available (the Skill list). Absent → say so and decline — there is no story executor to hand work to.
-6. **Ask, in one message, only what is missing** to open the requests: the ticket reference(s) the conventions require, the batch tracking the run belongs to when the conventions have one (an existing one, or a new one), the repository of each story whose frontmatter has no `repo:` and that the backlog does not make obvious. Never create a ticket.
+6. **Ask, in one message, only what is missing** to open the requests: the ticket reference(s) the conventions require, the batch tracking the run belongs to when the conventions have one (an existing one, or a new one), the repository of each story whose frontmatter has no `repo:` and that the backlog does not make obvious, and what the stories' acceptance steps need that only the user can put in place (an access, a key, a running stack). Never create a ticket.
 
 ## The execution plan
 
@@ -29,8 +29,8 @@ Build it from the backlog order and `depends_on`, then show it and get **one go*
 
 - **One repository → one stack, sequential.** Its stories run one at a time in backlog order; story n+1 branches from story n's branch and its request targets it. The first branches from the base the conventions name (default branch otherwise).
 - **Different repositories → in parallel.** One story in flight per repository at most.
-- **A `depends_on` in the same repository is met once that story's request is open** — the story stacks on it. **One in another repository is met only once that story is `done`** (merged); the plan says which stories wait on a merge.
-- **Never start two stories of the same repository at once**, even when they look independent.
+- **A `depends_on` in the same repository is met once that story's request is open and its acceptance steps are played** (see Playing the acceptance steps) — the story stacks on it. **One in another repository is met only once that story is `done`** (merged); the plan says which stories wait on a merge.
+- **Never start two stories of the same repository at once**, even when they look independent — a story is in flight until its acceptance steps are played.
 
 With the plan, say which stories take `feature-flow`'s code-review verification gate — by default those that touch real data or a third-party system, per `feature-flow` — and let the user change it. The go covers the whole run up to draft requests: no further confirmation per story, per commit or per request.
 
@@ -45,11 +45,22 @@ Dispatch one background agent per story (`run_in_background`), of a type that ha
 5. **The context only this session holds**: what this conversation knows that bears on the story and that is neither in the story file nor in a file the brief names — notes this session recalled, what the user said here. Pass the relevant part verbatim.
 6. **The return contract**: end with either a **question** (see Arbitrations) or a **report** — request URL, branch, acceptance criteria with their status (`verified` / `handed-back`), what binds the stories after it, anything left to the user.
 
-Before dispatching, flip the story frontmatter and its backlog row to `in-progress`, and fill the row's `branch`. On a report, flip both to `review` and fill `mr`. Announce each opened request to the user in one line — the URL **and** the criteria left to manual check.
+Before dispatching, flip the story frontmatter and its backlog row to `in-progress`, and fill the row's `branch`. On a report, flip both to `review` and fill `mr`. Play its acceptance steps, then announce the request to the user in one line — the URL, the result, **and** the criteria left to manual check.
 
 **Carry what binds forward.** A report names what binds the stories after it: the contract the story produced that later code uses (routes, payloads, names) and the decisions taken during its run. Write it into a `## Decided upstream` section of every story in the backlog whose `depends_on` names that story, whatever its epic — before `## Implementation notes`, appended under a line naming the source story, never rewriting what is there — and do it before dispatching any of them. The story file stays the whole product context: a story agent never has to find an earlier story's lifecycle, which lived in a worktree that is gone.
 
 This skill owns story statuses and the backlog during the run: story agents work in worktrees and never touch `<product-root>`.
+
+## Playing the acceptance steps
+
+A story agent works in a worktree and hands back the criteria it could not check against the running product. Play them here, on the story's branch, as soon as its report arrives and before the next story of that repository starts: a defect found now is not carried into the branches stacked above.
+
+- **Play each step as written**, on the running stack or the real system it names, the way the project's conventions say to run a branch there. Do nothing on a real system beyond what the step says.
+- **Write what was observed** under the criterion in the story file, and mark it verified in the request's description.
+- **A step that fails goes back to the story agent** as rework, with the observation, without asking the user; then play the steps again. Still failing after three rounds → relay it to the user. Never reword a step to make it pass: one that looks wrong is a business question.
+- **A step this session cannot play** — a missing access, a visual judgement — stays with the user, listed with the request. It does not hold back the next story.
+
+No step handed back → nothing to play; go on.
 
 ## Arbitrations
 
@@ -72,7 +83,7 @@ Apply the project's conventions at each request transition — opened, retargete
 
 ## Resuming
 
-The backlog rows (`status`, `branch`, `mr`) are the run's state. On "continue epic X": reread them, check each `in-progress` story's branch and request on the remote — an `in-progress` story with no pushed branch restarts from scratch, said out loud — restate where the epic stands and the open questions, then propose the next dispatches and wait for the go.
+The backlog rows (`status`, `branch`, `mr`) are the run's state. On "continue epic X": reread them, check each `in-progress` story's branch and request on the remote — an `in-progress` story with no pushed branch restarts from scratch, said out loud — restate where the epic stands and the open questions, then propose what comes next — first the acceptance steps of a `review` story that carry no observation yet, then the dispatches — and wait for the go.
 
 ## Epic review
 
@@ -88,7 +99,7 @@ When every story of the epic has its request open: the epic review's findings pe
 
 **Never:** execute a story here (plan, code, review, commit, push); dispatch two stories of one repository at once; take a business decision for the user; reopen the PRD to execute a story; create a ticket; merge a request or take one out of draft.
 
-**Always:** one go for the run, shown with the execution plan; an epic review per repository before the hand back; keep story files and backlog rows in sync with what is in flight; carry what a story binds into the stories that depend on it before dispatching them; correct the unstarted stories and the PRD when a later decision contradicts them; announce each opened request; send every non-business decision with its reason, so the story's lifecycle notes record it.
+**Always:** one go for the run, shown with the execution plan; a story's acceptance steps played before the next one stacks on it; an epic review per repository before the hand back; keep story files and backlog rows in sync with what is in flight; carry what a story binds into the stories that depend on it before dispatching them; correct the unstarted stories and the PRD when a later decision contradicts them; announce each opened request; send every non-business decision with its reason, so the story's lifecycle notes record it.
 
 ## When to decline
 
