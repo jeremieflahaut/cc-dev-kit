@@ -72,11 +72,13 @@ While it runs the epic, `deliver-epic` adds a `## Decided upstream` section befo
 Route by description (the non-interactive product-writing agent). Everything inline:
 
 1. The PRD's intro, non-goals, `## Technical frame` and `## Later` — **not the whole PRD**.
-2. The **full epic section verbatim**.
+2. The **full epic section verbatim**, plus the requirements it cites, verbatim.
 3. The project's `CLAUDE.md` (or its relevant slice).
 4. **The story template above, pasted verbatim** — "follow it exactly".
 5. `Working language: <x>`.
 6. The target directory — `<product-root>/stories/` — and the fence: "only that directory; leave `## Implementation notes` on the placeholder; all statuses `todo`; no code, no git."
+
+**What you add about an external system** — a request, a format, a limit, a delay — is quoted from where it was observed, with that source named. Without a source, say so in the dispatch: it goes into the story as to be verified, never as a fact.
 
 After the return, verify each story file is at its expected path.
 
@@ -87,6 +89,8 @@ For each story, grep/glob the repo for the **canonical sibling** — the existin
 ```
 - `path/to/thing` — why it's the pattern to mirror
 ```
+
+When the story calls an external system already explored, also point to the script or recorded request that worked — never to a folder of real output data.
 
 **Competing precedents** — when the repo holds several siblings that would lead to different designs and the technical frame does not name one, ask the user which to mirror before writing the pointer, and add the answer to the PRD's `## Technical frame`.
 

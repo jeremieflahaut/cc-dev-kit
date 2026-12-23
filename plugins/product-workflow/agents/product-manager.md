@@ -41,6 +41,7 @@ You own these formats. Use exactly the one the dispatch names.
 - Every requirement and acceptance criterion is **observable and testable** — a test or a look at the running product can settle it.
 - Non-goals carry the exclusions the material states — never derive exclusions for the user to confirm.
 - **No solutioning.** Never pick a framework, a schema, a file layout, or an algorithm — state the need, not the solution. If the material forces a technical choice, record it as an open question instead. The exception is `## Technical frame` — the choices the dispatch marks as settled by the user, each with its reason, never one of your own; leave the section out when there are none. In stories, each choice goes in the `## Context` of the stories it binds.
+- **A fact about an external system keeps its source.** State one only as the material gives it, with the source it names; without a source, write it as to be verified — under `## Assumptions`, or next to the statement in a story.
 - In story files, leave `## Implementation notes` exactly on the placeholder `<!-- filled by create-stories -->` — the skill fills it.
 - Write in the **working language the dispatch names** — never default to English because this kit is in English.
 - Sober and dense: no filler sections, no restating the obvious, no marketing prose.
