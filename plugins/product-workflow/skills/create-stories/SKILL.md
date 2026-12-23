@@ -96,7 +96,7 @@ For each story, grep/glob the repo for the **canonical sibling** — the existin
 
 When the story calls an external system already explored, also point to the script or recorded request that worked — never to a folder of real output data.
 
-**Competing precedents** — when the repo holds several siblings that would lead to different designs and the technical frame does not name one, ask the user which to mirror before writing the pointer, and add the answer to the PRD's `## Technical frame`.
+**Competing precedents** — when the repo holds several siblings that would lead to different designs and the technical frame does not name one, ask the user which to mirror before writing the pointer, and add the answer to the PRD's `## Technical frame` and to the `## Context` of the stories it binds.
 
 No code yet in the repo? Say so and write "no sibling yet — the reference slice (or the first story) will become it". **Boundary: pointers to what exists, never a design** — no "create file X with…"; that's the architect's job during the run.
 
