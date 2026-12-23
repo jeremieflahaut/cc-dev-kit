@@ -12,7 +12,7 @@ One epic at a time, never two.
 
 ## Why this must run in the main conversation
 
-This skill confirms the epic with the user, which a subagent cannot do. Invoke at the top level, never from inside another agent.
+This skill confirms the epic and its cut with the user, which a subagent cannot do. Invoke at the top level, never from inside another agent.
 
 ## Where the artifacts live
 
@@ -66,6 +66,10 @@ Why this story exists and the user outcome — self-contained, no "see the PRD".
 ```
 
 While it runs the epic, `deliver-epic` adds a `## Decided upstream` section before `## Implementation notes`: what the stories this one depends on bind (the contract they produced, the decisions taken during their run). It also notes under each acceptance step what was observed when it played it. Cutting never writes either.
+
+## Show the cut first
+
+Before dispatching, show the intended cut — one line per story, in order, with what it lets the user do — and wait for the go. A story the user does not need now goes to `## Later` before anything is written.
 
 ## Dispatch the writer
 
@@ -130,7 +134,7 @@ Recap: N stories, their paths, the backlog. The commit belongs to the user (`com
 
 **Never:** cut two epics in one run; invent sprints or a status file; write outside `<product-root>`; create a story with a status other than `todo`; put technical design in the implementation notes; duplicate or renumber existing ids silently; rewrite a story's `## Decided upstream` or the backlog's `## Conventions`; commit or push.
 
-**Always:** verify the self-containment contract with a real grep; keep the backlog in sync with the story files; paste the template verbatim into the dispatch; announce epic, root, and language before dispatching.
+**Always:** get the go on the cut before writing it; verify the self-containment contract with a real grep; keep the backlog in sync with the story files; paste the template verbatim into the dispatch; announce epic, root, and language before dispatching.
 
 ## When to decline
 
