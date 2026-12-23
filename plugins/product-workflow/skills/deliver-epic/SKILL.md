@@ -89,11 +89,11 @@ The backlog rows (`status`, `branch`, `mr`) are the run's state. On "continue ep
 
 Each story's review sees one story's diff. What only the whole epic shows — code a later story copied from an earlier one instead of sharing it, a duplication one review deferred until a later story that no later review checked, two stories solving the same thing differently, near-identical files written side by side — slips through them.
 
-When every story of a repository has its request open, dispatch the code reviewer (route by description) once on that repository's cumulative diff: from the base of the stack to its top branch. Run it on the `fable` model when the `Agent` call offers it, the session's model otherwise. Its brief names that scope and asks for what spans stories — duplication across them or within one, inconsistencies between them — not a re-review of each story; factoring that duplication is in scope here, not a refactor to defer. Read-only: its findings go to the user with the hand back, each with the stories it spans, and the user decides what follows from them.
+When every story of a repository that can run has its request open, dispatch the code reviewer (route by description) once on that repository's cumulative diff: from the base of the stack to its top branch. A story waiting on something outside the run (an access, a third party) does not hold the review back; once such stories are delivered, review what they add against the rest of the epic. Run it on the `fable` model when the `Agent` call offers it, the session's model otherwise. Its brief names that scope and asks for what spans stories — duplication across them or within one, inconsistencies between them — not a re-review of each story; factoring that duplication is in scope here, not a refactor to defer. Read-only: its findings go to the user with the hand back, each with the stories it spans, and the user decides what follows from them.
 
 ## Hand back
 
-When every story of the epic has its request open: the epic review's findings per repository, then the list of requests in merge order, per repository, with the criteria left to manual check. Merging stays with the user; a story becomes `done` only once its request is merged.
+When every story of the epic that can run has its request open: the epic review's findings per repository, then the list of requests in merge order, per repository, with the criteria left to manual check, then the stories still waiting and what each one waits for. Merging stays with the user; a story becomes `done` only once its request is merged.
 
 ## Never / Always
 
