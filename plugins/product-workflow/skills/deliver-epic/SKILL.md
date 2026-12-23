@@ -64,6 +64,7 @@ A decision that would change what the user approved is business, whatever its to
 
 - **Rework on a request** ("retouche la MR de la 2.3: …") → resume that story's agent with `SendMessage` when it is still addressable — its worktree and lifecycle are there. Otherwise dispatch a new story agent with the story file, the request feedback and the branch: it checks the branch out from the remote in a fresh worktree and treats the feedback as the review report of `feature-flow`'s fix loop. If the requests below it in the stack are merged, it first rebases the branch on the up-to-date base; it applies the rework through `feature-flow`'s fix loop, pushes, then **rebases every branch stacked above and pushes them** (lease-protected force push). A conflict whose resolution is a business choice comes back as a question.
 - **A request merged** — the user says so, or the platform shows it when the epic's state is checked → flip the story and its row to `done`. Check that the request stacked on it now targets the base the merged branch went into; retarget it if the platform did not.
+- **A decision taken after a story's report** — the user tries the screen, a check against the real system contradicts a stated fact → before the next dispatch, correct every passage it makes false: in the stories not yet started, whether or not they depend on that story, their `## Decided upstream` included, and in the PRD. Replace the outdated text where it stands, with the date of the decision; never leave it under a note that overrides it. Correct only what the decision settles, and tell the user which files changed.
 - **"Where is the epic"** → the backlog rows of the epic: status, branch, request, plus open questions.
 - **A story agent blocked** (fix loop exhausted) → relay its blockers to the user; the stories stacked above it wait.
 
@@ -85,9 +86,9 @@ When every story of the epic has its request open: the epic review's findings pe
 
 ## Never / Always
 
-**Never:** execute a story here (plan, code, review, commit, push); dispatch two stories of one repository at once; take a business decision for the user; reopen the PRD for a story; create a ticket; merge a request or take one out of draft.
+**Never:** execute a story here (plan, code, review, commit, push); dispatch two stories of one repository at once; take a business decision for the user; reopen the PRD to execute a story; create a ticket; merge a request or take one out of draft.
 
-**Always:** one go for the run, shown with the execution plan; an epic review per repository before the hand back; keep story files and backlog rows in sync with what is in flight; carry what a story binds into the stories that depend on it before dispatching them; announce each opened request; send every non-business decision with its reason, so the story's lifecycle notes record it.
+**Always:** one go for the run, shown with the execution plan; an epic review per repository before the hand back; keep story files and backlog rows in sync with what is in flight; carry what a story binds into the stories that depend on it before dispatching them; correct the unstarted stories and the PRD when a later decision contradicts them; announce each opened request; send every non-business decision with its reason, so the story's lifecycle notes record it.
 
 ## When to decline
 
