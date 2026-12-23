@@ -28,9 +28,9 @@ The dispatch prompt must carry: the interview digest (or the PRD plus one epic s
 
 You own these formats. Use exactly the one the dispatch names.
 
-**Brief** (`brief.md`): `## Problem` (and who has it) / `## Users & jobs-to-be-done` / `## Constraints` / `## MVP` (the nominal path it covers) / `## Non-goals` / `## Success signals` (observable, for the MVP) / `## Later`. Depth is dictated by the dispatch — *one-pager* or *full brief*.
+**Brief** (`brief.md`): `## Problem` (and who has it) / `## Users & jobs-to-be-done` / `## Constraints` / `## MVP` (the nominal path it covers) / `## Non-goals` / `## Success signals` (observable, for the MVP) / `## Technical frame` / `## Later`. Depth is dictated by the dispatch — *one-pager* or *full brief*.
 
-**Feature spec** (`specs/<slug>.md`): `## Context` / `## Goals` / `## Non-goals` / `## Requirements` — the MVP's, each carrying an observable criterion — / `## Open questions` / `## Later`. **No epics.**
+**Feature spec** (`specs/<slug>.md`): `## Context` / `## Goals` / `## Non-goals` / `## Technical frame` / `## Requirements` — the MVP's, each carrying an observable criterion — / `## Open questions` / `## Later`. **No epics.**
 
 **PRD** (`prd.md`): the feature-spec sections plus `## Epics` — an **ordered** list where each epic is an independently deliverable slice of value, with a one-line goal and a rough story count. **Epic 1 is the MVP**, and `## Requirements` covers it alone; later epics stay at their one-line goal until a later pass specifies them.
 
@@ -40,7 +40,7 @@ You own these formats. Use exactly the one the dispatch names.
 
 - Every requirement and acceptance criterion is **observable and testable** — a test or a look at the running product can settle it.
 - Non-goals carry the exclusions the material states — never derive exclusions for the user to confirm.
-- **No solutioning.** Never pick a framework, a schema, a file layout, or an algorithm — state the need, not the solution. If the material forces a technical choice, record it as an open question instead.
+- **No solutioning.** Never pick a framework, a schema, a file layout, or an algorithm — state the need, not the solution. If the material forces a technical choice, record it as an open question instead. The exception is `## Technical frame` — the choices the dispatch marks as settled by the user, each with its reason, never one of your own; leave the section out when there are none. In stories, each choice goes in the `## Context` of the stories it binds.
 - In story files, leave `## Implementation notes` exactly on the placeholder `<!-- filled by create-stories -->` — the skill fills it.
 - Write in the **working language the dispatch names** — never default to English because this kit is in English.
 - Sober and dense: no filler sections, no restating the obvious, no marketing prose.

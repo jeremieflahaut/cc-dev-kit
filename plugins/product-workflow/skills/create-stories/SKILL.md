@@ -52,7 +52,7 @@ repo: <path>                # only when the epic spans several repositories
 One sentence: what the user can do once this story ships. It opens the story's merge request description.
 
 ## Context
-Why this story exists and the user outcome — self-contained, no "see the PRD".
+Why this story exists and the user outcome — self-contained, no "see the PRD". Includes the choices of the PRD's technical frame that bind this story.
 
 ## Scope
 **In:** …
@@ -71,7 +71,7 @@ While it runs the epic, `deliver-epic` adds a `## Decided upstream` section befo
 
 Route by description (the non-interactive product-writing agent). Everything inline:
 
-1. The PRD's intro, non-goals and `## Later` — **not the whole PRD**.
+1. The PRD's intro, non-goals, `## Technical frame` and `## Later` — **not the whole PRD**.
 2. The **full epic section verbatim**.
 3. The project's `CLAUDE.md` (or its relevant slice).
 4. **The story template above, pasted verbatim** — "follow it exactly".
@@ -88,6 +88,8 @@ For each story, grep/glob the repo for the **canonical sibling** — the existin
 - `path/to/thing` — why it's the pattern to mirror
 ```
 
+**Competing precedents** — when the repo holds several siblings that would lead to different designs and the technical frame does not name one, ask the user which to mirror before writing the pointer, and add the answer to the PRD's `## Technical frame`.
+
 No code yet in the repo? Say so and write "no sibling yet — the reference slice (or the first story) will become it". **Boundary: pointers to what exists, never a design** — no "create file X with…"; that's the architect's job during the run.
 
 ## The story-ready checklist (per story, visibly)
@@ -97,6 +99,7 @@ No code yet in the repo? Say so and write "no sibling yet — the reference slic
 - [ ] 2-5 **observable, testable** acceptance criteria; one that only the running product decides is an acceptance step that can be played as written.
 - [ ] **Sized for one feature-flow run** — one coherent vertical slice, one merge request a reviewer reads in one sitting; too big → cut it in two and renumber *before* going further.
 - [ ] **Nominal path only** — criteria cover what the epic delivers; variants and edge cases sit under **Out**.
+- [ ] The technical frame's choices that bind the story are in its **Context**.
 - [ ] `depends_on` declared and pointing at real ids.
 - [ ] Placeholder replaced; language conforms.
 
